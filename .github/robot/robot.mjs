@@ -45,6 +45,23 @@ function api(pathname, { method = 'GET', body, quiet = false } = {}) {
 }
 const R = `repos/${REPO}`;
 
+// The learner's comments on the exercise issue since a moment in time, oldest
+// first. Commands (/check, /hint) are not answers.
+function answersSince(issue, since) {
+  const list = api(`${R}/issues/${issue.number}/comments?since=${encodeURIComponent(since)}&per_page=100`, { quiet: true }) || [];
+  const out = [];
+  for (const c of list) {
+    if (c.user?.type === 'Bot' || !['OWNER', 'COLLABORATOR', 'MEMBER'].includes(c.author_association)) continue;
+    if (c.created_at < since) continue;
+    const text = (c.body || '').trim();
+    const m = /^\/([a-z]+)\b\s*([\s\S]*)$/i.exec(text);
+    if (m && !['answer', 'proof'].includes(m[1].toLowerCase())) continue;
+    const words = (m ? m[2] : text).trim();
+    if (words) out.push(words.slice(0, 800));
+  }
+  return out.slice(-12);
+}
+
 // ------------------------------------------------------------------- chapters
 function chapterIds() {
   return fs.readdirSync(EXDIR).filter((d) => /^\d\d$/.test(d)).sort();
@@ -461,9 +478,21 @@ async function main() {
   const chapter = await loadChapter(state.chapter);
   let force = false;
 
+  // A report from the PC. Each report also carries the few reports before it,
+  // so a report is not lost when GitHub drops a queued run of this robot.
   if (EVENT === 'repository_dispatch') {
-    const fact = { type: payload.action, at: new Date().toISOString(), ...(payload.client_payload || {}) };
-    state.facts.push(fact);
+    const cp = payload.client_payload || {};
+    const now = new Date().toISOString();
+    const incoming = cp.v === 2
+      ? [...(cp.recent || []).filter((r) => r && r.at >= state.startedAt), { type: payload.action, id: cp.id, at: cp.at || now, ...(cp.fact || {}) }]
+      : [{ type: payload.action, at: now, ...cp }];
+    const have = new Set(state.facts.map((x) => x.id).filter(Boolean));
+    for (const fact of incoming) {
+      if (fact.id && have.has(fact.id)) continue;
+      state.facts.push(fact);
+      if (fact.id) have.add(fact.id);
+    }
+    state.facts.sort((x, y) => String(x.at).localeCompare(String(y.at)));
     if (state.facts.length > 60) state.facts = state.facts.slice(-60);
   }
   if (EVENT === 'issue_comment') {
@@ -473,12 +502,11 @@ async function main() {
       comment(issue, `${img('hint', 100)}\n\n### Hint for step ${state.step}\n\n${fill(step.hint || 'Read the step one more time, slowly, and do each numbered line in order.', varsFor(chapter, state, issue))}`);
       saveState(issue, state);
       return;
-    } else {
-      const words = command === 'answer' || command === 'proof' ? arg : (payload.comment.body || '').trim();
-      state.said.push(words.slice(0, 800));
-      if (state.said.length > 12) state.said = state.said.slice(-12);
     }
   }
+  // The answers of this step are read from the issue itself, not from the
+  // event: an answer counts also when its own event was dropped.
+  state.said = answersSince(issue, state.stepAt || state.startedAt);
 
   await evaluate(issue, state, chapter, keys, force);
   // The robot commits to main only when a chapter starts or ends: a commit in

@@ -29,15 +29,17 @@ permissions:
   actions: read         # read the runs of the practice pipelines
   deployments: read
 
-# One robot at a time, so two events cannot post the same step twice.
-concurrency:
-  group: robot
-  cancel-in-progress: false
-
 jobs:
   robot:
     name: Badge checks your work
     if: ${{ !github.event.repository.is_template && !(github.event_name == 'workflow_run' && github.event.workflow_run.conclusion == 'skipped') }}
+    # One robot at a time, so two events cannot post the same step twice.
+    # The rule is on the job, so a run that has nothing to do takes no place
+    # in the queue. GitHub keeps one run waiting; the robot reads answers and
+    # PC reports from their source, so a dropped run loses nothing.
+    concurrency:
+      group: robot
+      cancel-in-progress: false
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
