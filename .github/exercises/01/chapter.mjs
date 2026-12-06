@@ -1,0 +1,75 @@
+import { row, todo, form, runsSince, link } from '../../robot/checks.mjs';
+
+const F = '01-hr-hires-an-employee';
+const sam = (ctx) => form(ctx.file(`${F}/hr/sam-rivera.yml`));
+const feedRun = (ctx) => runsSince(ctx, 'hr-feed.yml').find((r) => r.status === 'completed');
+
+export default {
+  id: '01',
+  folder: F,
+  title: 'HR hires an employee',
+  intro: `Sam Rivera starts work today as a cloud engineer. In a company that does this well, nobody in IT makes Sam's account by hand and nobody types a password. **HR fills in a record, and a pipeline makes the account.**
+
+In this chapter you are the HR person. You do all of it in the browser, in the folder \`${F}\`. You will watch a GitHub Actions pipeline run and you will read its log. That is the skill of this chapter.`,
+  real: {
+    runbook: 'https://github.com/ChromeData/contoso-health-identity-lab/blob/main/demo/walkdown/01-hr-hires-an-employee.md',
+    ask: 'the two words that the Entra provisioning log shows in Sam\'s row: the action and the status.',
+    example: 'Create, Success',
+    match: /create.{0,20}success/i,
+  },
+  steps: [
+    {
+      file: '1-start-the-hire.md',
+      on: ['run:hr-feed'],
+      hint: 'Open `{{folder}}/hr/sam-rivera.yml`. Click the pencil. On the line `startDate:` type a space and then today\'s date, like this: `startDate: {{today}}`. Click **Commit changes...**, then **Commit changes**.',
+      check(ctx) {
+        const s = sam(ctx);
+        if (!s.startDate) return [todo('Sam has a start date in HR', 'Edit `hr/sam-rivera.yml` and type a date after `startDate:`')];
+        const run = feedRun(ctx);
+        return [
+          row(/^\d{4}-\d{2}-\d{2}$/.test(s.startDate), `Sam's start date in HR is \`${s.startDate}\``, `Write the date like this: \`${ctx.vars.today}\` (year, month, day).`),
+          row(!!run, run ? `The pipeline ${link(run, 'hr-feed')} ran after your change` : 'The pipeline hr-feed ran after your change', 'Open the **Actions** tab. Wait until the run named hr-feed has a green tick.'),
+        ];
+      },
+    },
+    {
+      file: '2-give-sam-a-job.md',
+      on: ['run:hr-feed'],
+      hint: 'The three lines must be exactly: `department: Information Technology`, `jobTitle: Cloud Engineer`, `manager: Joan Ferris`. Capital letters matter. Then commit, and wait for the hr-feed run.',
+      check(ctx) {
+        const s = sam(ctx);
+        if (!s.department && !s.jobTitle && !s.manager) return [todo('Sam has a job in HR', 'Edit `hr/sam-rivera.yml` again and fill the three lines under `# Job`.')];
+        const ad = ctx.json(`${F}/directory/ad/Workforce/sam.rivera.json`);
+        const entra = ctx.json(`${F}/directory/entra/users/sam.rivera.json`);
+        const run = feedRun(ctx);
+        return [
+          row(s.department === 'Information Technology', `Department in HR: \`${s.department || 'empty'}\``, 'It must be exactly `Information Technology`.'),
+          row(s.jobTitle === 'Cloud Engineer', `Job title in HR: \`${s.jobTitle || 'empty'}\``, 'It must be exactly `Cloud Engineer`. The access rules of chapter 3 match on these exact words.'),
+          row(s.manager === 'Joan Ferris', `Manager in HR: \`${s.manager || 'empty'}\``, 'It must be exactly `Joan Ferris`.'),
+          row(!!ad && ad.title === s.jobTitle, ad ? `Active Directory has Sam's account (${ad.title})` : 'Active Directory has no account for Sam yet', `The pipeline held Sam back. ${link(run, 'Open the newest hr-feed run')} and read the line that starts with **Held**.`),
+          row(!!entra && entra.onPremisesSyncEnabled === true, entra ? 'Entra has Sam too. Source: Windows Server AD' : 'Entra has no user Sam yet', 'Entra gets the account from Active Directory after the pipeline. Wait for the green tick.'),
+        ];
+      },
+    },
+    {
+      file: '3-read-the-log.md',
+      on: ['comment'],
+      hint: 'Actions tab > click **hr-feed** on the left > click the newest run > click the box **Send HR changes** > click the line **Read the HR records and send the changes**. The line you need starts with the word `SEND`. Copy the whole line and paste it here as a comment.',
+      check(ctx) {
+        if (!ctx.said().length) return [todo('You pasted the line that starts with `SEND` from the log')];
+        return [row(ctx.saidMatch(/SEND\s+hire Sam Rivera, Cloud Engineer \(Information Technology\)/i), 'You found the line in the log: `SEND  hire Sam Rivera, Cloud Engineer (Information Technology)`', 'That is not the line. It starts with `SEND` and it has Sam\'s name in it. Copy the whole line.')];
+      },
+    },
+    {
+      file: '4-who-typed-the-password.md',
+      on: ['comment'],
+      hint: 'Open `{{folder}}/directory/ad/Workforce/sam.rivera.json` and read the lines `createdBy` and `password`. Then click **History** (top right of the file) and look at who made the commit.',
+      check(ctx) {
+        const a = ctx.saidLetter();
+        if (!a) return [todo('Your answer: one letter, A, B or C')];
+        const why = { A: 'HR never saw a password. Look at the HR record: it has no password line at all.', B: 'The help desk did not make this account. Open the file and read the line `createdBy`.', D: 'Answer with A, B or C.' };
+        return [row(a === 'C', a === 'C' ? 'Right: **nobody** typed a password. The pipeline made the account.' : `Your answer: ${a}`, why[a])];
+      },
+    },
+  ],
+};
