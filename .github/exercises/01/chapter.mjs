@@ -10,7 +10,7 @@ export default {
   title: 'HR hires an employee',
   intro: `Sam Rivera starts work today as a cloud engineer. In a company that does this well, nobody in IT makes Sam's account by hand and nobody types a password. **HR fills in a record, and a pipeline makes the account.**
 
-In this chapter you are the HR person. You do all of it in the browser, in the folder \`${F}\`. You will watch a GitHub Actions pipeline run and you will read its log. That is the skill of this chapter.`,
+In this chapter you are the HR person. You do most of it in the browser, in the folder \`${F}\`. You will watch a GitHub Actions pipeline run and you will read its log. Then you open the pipeline's file in VS Code and see which line does what. That is the skill of this chapter.`,
   real: {
     runbook: 'https://github.com/ChromeData/contoso-health-identity-lab/blob/main/demo/walkdown/01-hr-hires-an-employee.md',
     ask: 'the two words that the Entra provisioning log shows in Sam\'s row: the action and the status.',
@@ -73,7 +73,34 @@ In this chapter you are the HR person. You do all of it in the browser, in the f
       },
     },
     {
-      file: '4-who-typed-the-password.md',
+      file: '4-the-pipeline-in-vs-code.md',
+      on: ['comment', 'run:hr-feed'],
+      hint: 'In `hr-feed.yml`, find the step with the name `Cloud Sync`. One line of that step starts with `if:`. A step with an `if:` line runs only when the line is true, and in a dry run this one is not true. Comment the number of that line.\n\nNo run by hand yet? In VS Code: GitHub Actions icon > **Workflows** > hold the mouse on **hr-feed** > the **play** button > **Enter** > **Enter**.',
+      check(ctx) {
+        const lines = (ctx.file('.github/workflows/hr-feed.yml') || '').split(/\r?\n/);
+        const at = (re, from = 0) => lines.findIndex((l, n) => n >= from && re.test(l)) + 1; // a line number, or 0
+        const stepLine = at(/^\s*- name:\s*Cloud Sync/);
+        const ifLine = stepLine ? at(/^\s*if:/, stepLine) : 0;
+        const jobIf = at(/^ {4}if:/);
+        const byHand = runsSince(ctx, 'hr-feed.yml').filter((r) => r.event === 'workflow_dispatch' && r.created_at >= (ctx.state.stepAt || ''));
+        const done = byHand.find((r) => r.status === 'completed');
+        const rows = [];
+        if (done) rows.push(row(done.conclusion === 'success', done.conclusion === 'success' ? `You started ${link(done, 'a run of hr-feed')} by hand, and you saw its steps` : 'The run that you started stopped with an error', `${link(done, 'Open the run')} and read the red line.`));
+        else rows.push(todo(byHand.length ? 'The run that you started is in work' : 'You started a run of hr-feed by hand (the play button in VS Code)', byHand.length ? 'Wait for the green tick.' : 'Part D of the step: hold the mouse on **hr-feed**, click the **play** button, press **Enter** two times.'));
+        const n = ctx.saidNumber();
+        if (n === null) rows.push(todo('Your answer: the number of the line that made the step **Cloud Sync** not run'));
+        else if (!ifLine) rows.push(row(true, `Your answer: line ${n}`));
+        else {
+          const tip = n === jobIf ? 'That `if:` is for the whole job. Look for the `if:` in the step **Cloud Sync**.'
+            : n >= stepLine && n <= ifLine + 1 ? 'Close: that line is in the right step. One line of that step decides if the step runs. It starts with `if:`.'
+            : 'Find the step with the name **Cloud Sync** in the file. One line of that step starts with `if:`.';
+          rows.push(row(n === ifLine, n === ifLine ? `Right: line ${n}, \`${lines[n - 1].trim()}\`. A step with an \`if:\` line runs only when the line is true. In a dry run it is not true, so the step did not run.` : `Your answer: line ${n}`, tip));
+        }
+        return rows;
+      },
+    },
+    {
+      file: '5-who-typed-the-password.md',
       on: ['comment'],
       hint: 'Open `{{folder}}/directory/ad/Workforce/sam.rivera.json` and read the lines `createdBy` and `password`. Then click **History** (top right of the file) and look at who made the commit.',
       check(ctx) {

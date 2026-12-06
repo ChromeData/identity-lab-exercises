@@ -277,10 +277,13 @@ Good luck. Take your time.
 
 function postStep(issue, state, chapter) {
   const step = chapter.steps[state.step - 1];
+  // The step starts when its text goes up: an answer that comes one second
+  // later counts. Whole seconds, the same as GitHub's own times.
+  const at = new Date().toISOString().replace(/\.\d+Z$/, 'Z');
   comment(issue, stepText(chapter, step.file, varsFor(chapter, state, issue)));
   state.statusComment = comment(issue, WATCHING()).id;
   state.said = [];
-  state.stepAt = new Date().toISOString();
+  state.stepAt = at;
 }
 
 async function finishChapter(issue, state, chapter) {
@@ -391,7 +394,7 @@ function makeCtx(state, chapter, issue) {
     },
     saidNumber: () => {
       for (const s of [...state.said].reverse()) {
-        const m = /^\s*(?:\/answer\s+)?(\d+)\s*\.?\s*$/i.exec(s);
+        const m = /^\s*(?:\/answer\s+)?(?:line\s+)?#?(\d+)\s*\.?\s*$/i.exec(s);
         if (m) return Number(m[1]);
       }
       return null;

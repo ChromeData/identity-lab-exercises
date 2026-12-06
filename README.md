@@ -17,7 +17,7 @@ The real lab is big: Microsoft Entra, Active Directory, AWS, ServiceNow, Terrafo
 | # | Chapter | You practise | Where |
 |---|---|---|---|
 | 0 | Warm-up: the list is the boss | `terraform plan`, say no, say yes, commit, push | Your PC |
-| 1 | HR hires an employee | Change an HR record, watch a pipeline run, read its log | Browser |
+| 1 | HR hires an employee | Change an HR record, watch a pipeline run, read its log, read the pipeline's file in VS Code | Browser and your PC |
 | 2 | One account in two directories | Branch, pull request, read the plan, approve the apply, run the sync | Your PC and browser |
 | 3 | Access on day one | The same flow alone, a dry run first, find out why a rule did not match | Your PC and browser |
 

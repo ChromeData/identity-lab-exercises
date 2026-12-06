@@ -7,7 +7,8 @@ You hired Sam Rivera, and you never left the HR record.
 1. You gave Sam a **start date**. The pipeline ran by itself and said **Held**: a half-done record makes no account.
 2. You gave Sam a **job and a manager**. The pipeline said **Hired** and made the account in Active Directory. The next sync copied it to Entra.
 3. You **read the log** of the run and found the `SEND` line.
-4. You proved that **nobody typed a password**.
+4. You opened **the pipeline's file** in VS Code, next to its run. You started a dry run by hand, and you found the `if:` line that made one step not run.
+5. You proved that **nobody typed a password**.
 
 ### The one idea to keep
 

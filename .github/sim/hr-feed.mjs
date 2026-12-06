@@ -6,7 +6,7 @@ import path from 'node:path';
 import { say, summary, note, readForms, readJsonDir, writeJson } from './lib.mjs';
 
 const [dir, flag] = process.argv.slice(2);
-const dryRun = flag === '--dry-run';
+const dryRun = flag === '--dry-run' || process.env.DRY_RUN === 'true';
 const rows = readForms(path.join(dir, 'hr'));
 const adDir = path.join(dir, 'directory', 'ad', 'Workforce');
 const accounts = new Map(readJsonDir(adDir).map((a) => [a.key, a]));

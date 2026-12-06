@@ -3,11 +3,14 @@
 # HR finished, it makes the account. No person types a password.
 name: hr-feed
 
+# WHEN does it run?
 on:
+  # 1. By itself: when a file in the HR folder changes on main.
   push:
     branches: [main]
     paths:
       - "01-hr-hires-an-employee/hr/**"
+  # 2. By hand: a person clicks "Run workflow".
   workflow_dispatch:
     inputs:
       dry_run:
@@ -15,26 +18,38 @@ on:
         type: boolean
         default: true
 
+# WHAT may it change? The files of this repository, and nothing more.
 permissions:
   contents: write
 
+# One run at a time. A second run waits for the first.
 concurrency:
   group: hr-feed
   cancel-in-progress: false
 
+# WHAT does it do? One job. The job has four steps, from top to bottom.
 jobs:
   send:
     name: Send HR changes
-    if: ${{ !github.event.repository.is_template && github.event.before != '0000000000000000000000000000000000000000' }}
+    # Not in the template, and not for the first commit of a new copy.
+    if: ${{ !github.event.repository.is_template && !startsWith(github.event.before, '0000000') }}
+    # A new Linux computer at GitHub. It is thrown away after the run.
     runs-on: ubuntu-latest
+    env:
+      # 'true' only when a person started the run by hand and left "dry run" on.
+      DRY_RUN: ${{ github.event_name == 'workflow_dispatch' && inputs.dry_run }}
     steps:
-      - uses: actions/checkout@v4
+      - name: Get the files of this repository
+        uses: actions/checkout@v4
         with:
           ref: main
+
       - name: Read the HR records and send the changes
-        run: node .github/sim/hr-feed.mjs 01-hr-hires-an-employee ${{ (github.event_name == 'workflow_dispatch' && inputs.dry_run) && '--dry-run' || '' }}
+        run: node .github/sim/hr-feed.mjs 01-hr-hires-an-employee
+
       - name: Cloud Sync (the next sync cycle) copies Active Directory to Entra
-        if: ${{ !(github.event_name == 'workflow_dispatch' && inputs.dry_run) }}
+        if: env.DRY_RUN != 'true'
         run: node .github/sim/cloud-sync.mjs 01-hr-hires-an-employee
+
       - name: Save the result in the repository
         run: node .github/sim/save.mjs "hr-feed" 01-hr-hires-an-employee/directory
