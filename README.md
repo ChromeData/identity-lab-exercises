@@ -10,7 +10,7 @@ The real lab is big: Microsoft Entra, Active Directory, AWS, ServiceNow, Terrafo
 
 - **Who is this for**: a person who knows identity ideas and wants hands-on skill with pull requests, GitHub Actions and Terraform.
 - **What you'll learn**: how one change travels from a file to the real thing: branch, commit, pull request, plan, approval, apply.
-- **What you'll build**: a small company that hires Sam Rivera, syncs him from Active Directory to Entra, and gives him his day-one access.
+- **What you'll build**: a small company that hires Sam Rivera, syncs Sam's account from Active Directory to Entra, and gives Sam access on day one.
 - **Prerequisites**: a GitHub account. For the chapters on your PC: VS Code, git, the GitHub CLI (`gh`), Node.js and Terraform.
 - **How long**: about 30 minutes for a chapter.
 
@@ -20,6 +20,13 @@ The real lab is big: Microsoft Entra, Active Directory, AWS, ServiceNow, Terrafo
 | 1 | HR hires an employee | Change an HR record, watch a pipeline run, read its log | Browser |
 | 2 | One account in two directories | Branch, pull request, read the plan, approve the apply, run the sync | Your PC and browser |
 | 3 | Access on day one | The same flow alone, a dry run first, find out why a rule did not match | Your PC and browser |
+
+### Easy first, then the real one
+
+Each chapter has two parts.
+
+1. **The easy version**, here. Badge gives you one step at a time and checks each step. Do the chapter again until you need no help: comment `/again`.
+2. **The real chapter**, in the real lab, with its runbook. Then Badge checks the real lab too. On your PC, type `node tools/lab-check.mjs 2` (the number is the chapter). It reads the real Microsoft Entra tenant, read only, and it ticks **Real lab** on your progress board.
 
 ### How to start
 

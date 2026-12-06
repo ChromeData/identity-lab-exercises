@@ -16,6 +16,18 @@ In this chapter you are the HR person. You do all of it in the browser, in the f
     ask: 'the two words that the Entra provisioning log shows in Sam\'s row: the action and the status.',
     example: '<action>, <status>',
     match: /create.{0,20}success/i,
+    // Read from the real lab by tools/lab-check.mjs, on the learner's PC.
+    async live(lab) {
+      const u = lab.worker();
+      if (!u) return [{ ok: false, text: `Entra has no user ${lab.name} yet`, fix: 'Run chapter 1 in the real lab first: HR sends the hire, and the pipeline makes the account.' }];
+      const made = lab.provisioning(u).some((r) => r.action === 'create' && r.status === 'success');
+      return [
+        { ok: true, text: `Entra has the user ${lab.name}` },
+        { ok: u.jobTitle === 'Cloud Engineer', text: `Job title in Entra: ${u.jobTitle || 'empty'}`, fix: 'HR must say `Cloud Engineer`. Change it in HR, not in Entra, and run the HR feed again.' },
+        { ok: u.department === 'Information Technology', text: `Department in Entra: ${u.department || 'empty'}`, fix: 'HR must say `Information Technology`. Change it in HR and run the HR feed again.' },
+        { ok: made, text: made ? 'The provisioning log has the row for Sam: Create, Success' : 'I found no row "Create, Success" for Sam in the provisioning log', fix: 'Open the log yourself: Entra admin center > Enterprise applications > the HR inbound provisioning app > Provisioning logs. When you see the row, comment `/real Create, Success` on the chapter page.' },
+      ];
+    },
   },
   steps: [
     {

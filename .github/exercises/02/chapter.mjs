@@ -21,6 +21,16 @@ You work on your PC in VS Code, and in the browser.`,
     ask: 'the value of **On-premises sync enabled** on Sam Rivera\'s user page in Entra.',
     example: '<the value>',
     match: /^\W*yes\b/i,
+    // Read from the real lab by tools/lab-check.mjs, on the learner's PC.
+    async live(lab) {
+      const u = lab.worker();
+      if (!u) return [{ ok: false, text: `Entra has no user ${lab.name} yet`, fix: 'Run chapter 1 and then chapter 2 in the real lab first.' }];
+      const synced = u.onPremisesSyncEnabled === true;
+      return [
+        { ok: true, text: `Entra has the user ${lab.name}` },
+        { ok: synced, text: `On-premises sync enabled: ${synced ? 'Yes' : 'No'}`, fix: 'The account is in Entra, but it did not come from Active Directory. In the real lab: the server DC01 must be on and Cloud Sync must run one time.' },
+      ];
+    },
   },
   steps: [
     {

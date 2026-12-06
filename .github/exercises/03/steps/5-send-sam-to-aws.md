@@ -1,6 +1,6 @@
 ## Step 5: Send Sam to AWS
 
-Sam's package gives AWS. But AWS is another company's cloud: it has its own list of users, and Sam is not in it yet. Entra sends him there with **SCIM**: a standard way for one system to make, change and remove users in another system. No person makes the user in AWS.
+Sam's package gives AWS. But AWS is another company's cloud: it has its own list of users, and Sam is not in it yet. Entra sends Sam there with **SCIM**: a standard way for one system to make, change and remove users in another system. No person makes the user in AWS.
 
 Entra has a button named **Provision on demand**: send one person now, and show each stage. The pipeline here does the same.
 

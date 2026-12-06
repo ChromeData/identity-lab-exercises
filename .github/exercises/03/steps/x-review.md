@@ -2,11 +2,11 @@
 
 {{img:grad}}
 
-Sam Rivera has his day-one access, and no person gave it to him.
+Sam Rivera has access on day one, and no person gave it.
 
 1. You did the **whole flow** from memory: branch, commit, push, pull request.
 2. You **read the plan** (4 to add), merged, and approved the apply.
-3. You ran the assignment as a **dry run first**, then for real. The job title gave Sam his package.
+3. You ran the assignment as a **dry run first**, then for real. The job title gave Sam the package.
 4. You found out **why Ana got nothing**: HR wrote a job title that no rule knows. The fix is in HR.
 5. You sent Sam to **AWS** with SCIM, and you saw the Scope stage skip Ana.
 

@@ -20,6 +20,19 @@ In this chapter you turn that on with the same flow as chapter 2, this time with
     ask: 'the name of the access package that **My Access** shows as active for Sam.',
     example: '<the name of the package>',
     match: /IT\s*-?\s*Cloud Engineering Apps/i,
+    // Read from the real lab by tools/lab-check.mjs, on the learner's PC.
+    async live(lab) {
+      const u = lab.worker();
+      if (!u) return [{ ok: false, text: `Entra has no user ${lab.name} yet`, fix: 'Run chapters 1 to 3 in the real lab first.' }];
+      const mine = lab.packages(u);
+      const want = mine.filter((p) => /IT\s*-?\s*Cloud Engineering Apps/i.test(p.name));
+      const active = want.some((p) => p.state === 'delivered');
+      return [
+        { ok: true, text: `Entra has the user ${lab.name}` },
+        { ok: want.length > 0, text: want.length ? 'Sam has the access package "IT - Cloud Engineering Apps"' : `Sam does not have the package "IT - Cloud Engineering Apps" (packages now: ${mine.map((p) => p.name).join(', ') || 'none'})`, fix: 'The rule matches on the job title. Check that HR says `Cloud Engineer`, then wait for the automatic assignment, or run it from the runbook.' },
+        ...(want.length ? [{ ok: active, text: active ? 'The package is active (state: Delivered)' : `The package is not active yet (state: ${want.map((p) => p.state).join(', ') || 'none'})`, fix: 'Wait a few minutes: Entra delivers the package after it assigns it. Then run this check again.' }] : []),
+      ];
+    },
   },
   steps: [
     {

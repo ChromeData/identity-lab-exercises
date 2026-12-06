@@ -298,13 +298,47 @@ async function finishChapter(issue, state, chapter) {
 
 - **Do it again.** One time is not enough. Comment \`/again\` and I set the chapter back to the start. Do it until you need no help.
 ${nextChapter ? `- **Next chapter.** Comment \`/next\` and I open chapter ${Number(next)}: ${nextChapter.title}.` : '- **That was the last chapter that is ready.** More chapters come later.'}
-${chapter.real ? `- **The real one.** When the lab is on, run the real chapter with [its runbook](${chapter.real.runbook}). Then come back here and comment \`/real\` and ${chapter.real.ask} Like this: \`/real ${chapter.real.example}\`` : ''}`;
+${chapter.real ? `- **The real one.** When the lab is on, run the real chapter with [its runbook](${chapter.real.runbook}). Then let me check it: on your PC, in the folder of your copy, type \`node tools/lab-check.mjs ${Number(state.chapter)}\` and I read the real lab myself (read only). No lab sign-in on that PC? Comment \`/real\` and ${chapter.real.ask} Like this: \`/real ${chapter.real.example}\`` : ''}`;
   comment(issue, `${stepText(chapter, 'x-review.md', vars)}\n\n${whatNext}`);
   api(`${R}/issues/${issue.number}`, { method: 'PATCH', body: { state: 'closed', state_reason: 'completed' } });
   state.done = true;
   fs.writeFileSync(PROGRESS, JSON.stringify(progress, null, 2) + '\n');
   writeReadme(progress, null);
   commitAndPush(`Chapter ${Number(state.chapter)} finished`);
+}
+
+// ------------------------------------------------------------- the real lab
+// Tick "Real lab" for a chapter on the progress board.
+function markReal(id) {
+  syncMain();
+  const progress = readProgress();
+  (progress.chapters[id] ||= {}).real = true;
+  fs.writeFileSync(PROGRESS, JSON.stringify(progress, null, 2) + '\n');
+  const open = openExerciseIssue();
+  const os = open ? readState(open.body) : null;
+  writeReadme(progress, open ? { chapter: os.chapter, step: os.step, url: open.html_url } : null);
+  commitAndPush(`Chapter ${Number(id)}: real lab done`);
+}
+// The result of tools/lab-check.mjs: the learner's PC read the real lab.
+async function labCheck(fact) {
+  const id = String(fact.chapter || '').padStart(2, '0');
+  const chapter = await loadChapter(id);
+  const checks = Array.isArray(fact.checks) ? fact.checks.slice(0, 12) : [];
+  if (!chapter?.real || !checks.length) { log('lab-check: nothing to do'); return; }
+  const all = checks.every((c) => c.ok);
+  const clean = (t) => String(t || '').replace(/[|\r\n]/g, ' ').slice(0, 300);
+  const table = ['| | I read this from the real lab |', '|---|---|', ...checks.map((c) => `| ${c.ok ? '✅' : '⬜'} | ${clean(c.text)}${c.ok || !c.fix ? '' : `<br><sub>${clean(c.fix)}</sub>`} |`)].join('\n');
+  const list = api(`${R}/issues?state=all&labels=exercise&per_page=50&sort=created&direction=desc`, { quiet: true }) || [];
+  const target = list.find((i) => !i.pull_request && readState(i.body)?.chapter === id);
+  const marker = fact.id ? `<!-- lab-check ${String(fact.id).replace(/[^a-z0-9-]/gi, '')} -->` : '';
+  if (marker && target) {
+    const said = api(`${R}/issues/${target.number}/comments?per_page=100&since=${encodeURIComponent(new Date(Date.now() - 2 * 60 * 60 * 1000).toISOString())}`, { quiet: true }) || [];
+    if (said.some((c) => (c.body || '').includes(marker))) { log(`lab-check ${fact.id}: answered before`); return; }
+  }
+  if (all && !readProgress().chapters[id]?.real) markReal(id);
+  if (!target) { log(`lab-check: chapter ${id} ${all ? 'passed' : 'not yet'}, no chapter issue to write in`); return; }
+  if (all) comment(target, `${marker}${img('grad', 110)}\n\n## The real one: done ✅\n\nYour PC read the real lab, and all of it is right. You ran chapter ${Number(id)} in the real lab. I marked it on your [progress board](https://github.com/${REPO}#your-progress).\n\n${table}`);
+  else comment(target, `${marker}${img('watch', 90)}\n\n## The real one: not yet ⏳\n\nYour PC read the real lab. Do the open lines, then run \`node tools/lab-check.mjs ${Number(id)}\` again.\n\n${table}`);
 }
 
 // ------------------------------------------------------------ what happened
@@ -447,14 +481,7 @@ async function main() {
         const chapter = await loadChapter(here.chapter);
         if (!chapter.real) { comment(target, 'This chapter has no real-lab part.'); return; }
         if (chapter.real.match.test(arg.replace(/\s+/g, ' '))) {
-          syncMain();
-          const progress = readProgress();
-          (progress.chapters[here.chapter] ||= {}).real = true;
-          fs.writeFileSync(PROGRESS, JSON.stringify(progress, null, 2) + '\n');
-          const open = openExerciseIssue();
-          const os = open ? readState(open.body) : null;
-          writeReadme(progress, open ? { chapter: os.chapter, step: os.step, url: open.html_url } : null);
-          commitAndPush(`Chapter ${Number(here.chapter)}: real lab done`);
+          markReal(here.chapter);
           comment(target, `${img('grad', 110)}\n\n## The real one: done ✅\n\nThat is the proof I wanted. You ran chapter ${Number(here.chapter)} in the real lab. I marked it on your [progress board](https://github.com/${REPO}#your-progress).`);
         } else {
           comment(target, `${img('oops', 90)}\n\nThat is not the proof I look for. I need ${chapter.real.ask}\n\nLike this: \`/real ${chapter.real.example}\``);
@@ -463,6 +490,16 @@ async function main() {
       }
     }
     if (text && !command) arg = text;
+  }
+
+  // The learner's PC read the real lab (tools/lab-check.mjs) and sends the result.
+  // A report carries the few reports before it: a result whose own run was
+  // dropped by GitHub is handled here too. labCheck answers each result once.
+  if (EVENT === 'repository_dispatch') {
+    const cp = payload.client_payload || {};
+    const reports = cp.v === 2 ? [...(cp.recent || []), { type: payload.action, id: cp.id, at: cp.at, ...(cp.fact || {}) }] : [{ type: payload.action, ...cp }];
+    for (const r of reports) if (r && r.type === 'lab-check') await labCheck(r);
+    if (payload.action === 'lab-check') return;
   }
 
   issue = openExerciseIssue();
