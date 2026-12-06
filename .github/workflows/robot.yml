@@ -37,7 +37,7 @@ concurrency:
 jobs:
   robot:
     name: Badge checks your work
-    if: ${{ !github.event.repository.is_template }}
+    if: ${{ !github.event.repository.is_template && !(github.event_name == 'workflow_run' && github.event.workflow_run.conclusion == 'skipped') }}
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:

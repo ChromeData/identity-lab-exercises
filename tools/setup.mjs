@@ -9,7 +9,7 @@ import { fileURLToPath } from 'node:url';
 import { report, repoSlug } from './monitor/report.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const out = (cmd, args) => { try { return execFileSync(cmd, args, { encoding: 'utf8', stdio: ['pipe', 'pipe', 'pipe'], cwd: ROOT, shell: process.platform === 'win32' && cmd === 'terraform' }).trim(); } catch { return null; } };
+const out = (cmd, args) => { try { return execFileSync(cmd, args, { encoding: 'utf8', stdio: ['pipe', 'pipe', 'pipe'], cwd: ROOT, windowsHide: true }).trim(); } catch { return null; } };
 const ok = (yes, good, bad) => { console.log(`${yes ? '  OK  ' : '  !!  '} ${yes ? good : bad}`); return yes; };
 
 console.log('\nBadge setup\n');
@@ -17,8 +17,9 @@ const git = out('git', ['--version']);
 ok(!!git, git, 'git is not on this PC.');
 const gh = out('gh', ['auth', 'status']) !== null;
 ok(gh, 'gh is signed in to GitHub.', 'gh is not signed in. Type:  gh auth login   then run this setup again.');
-const tfv = (out('terraform', ['version']) || '').split('\n')[0];
-ok(!!tfv, tfv, 'terraform did not answer. Close this terminal, open a new one (Terminal > New Terminal) and run the setup again.');
+// ask the real Terraform through the wrapper, the same way the terminal does
+const tfv = (out(process.execPath, [path.join(ROOT, 'tools', 'monitor', 'tf.mjs'), 'version']) || '').split('\n')[0];
+ok(!!tfv, tfv, 'Terraform is not on this PC, or this terminal cannot find it. Install it (https://developer.hashicorp.com/terraform/install), open a new terminal and run the setup again.');
 
 let slug = null;
 try { slug = repoSlug(); } catch { /* below */ }

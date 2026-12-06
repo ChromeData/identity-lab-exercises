@@ -16,7 +16,7 @@ const real = (process.env.PATH || '').split(path.delimiter)
   .map((d) => path.join(d, exe))
   .find((f) => fs.existsSync(f));
 if (!real) {
-  console.error('Terraform is not on this PC (no terraform on the PATH). Tell Claude: "terraform is missing".');
+  console.error('Terraform is not on this PC, or this terminal cannot find it (it is not on the PATH). Install it: https://developer.hashicorp.com/terraform/install  Then open a new terminal.');
   process.exit(127);
 }
 const args = process.argv.slice(2);
