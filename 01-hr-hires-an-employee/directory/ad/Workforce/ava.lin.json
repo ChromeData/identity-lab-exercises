@@ -1,0 +1,13 @@
+{
+  "displayName": "Ava Lin",
+  "samAccountName": "ava.lin",
+  "userPrincipalName": "ava.lin@contosohealthlab.com",
+  "employeeId": "400101",
+  "department": "Information Technology",
+  "title": "IAM Engineer",
+  "manager": "Joan Ferris",
+  "employeeHireDate": "2021-04-12",
+  "ou": "OU=Workforce,DC=corp,DC=contosohealthlab,DC=com",
+  "createdBy": "hr-feed (HR inbound provisioning). No person made this account.",
+  "password": "No person typed one. First sign-in: a one-time pass from the help desk."
+}

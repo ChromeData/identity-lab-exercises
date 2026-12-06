@@ -1,0 +1,40 @@
+# The easy version of the lab's hr-feed pipeline (chapter 1).
+# HR changes a worker's record. This pipeline reads the records, and for each worker that
+# HR finished, it makes the account. No person types a password.
+name: hr-feed
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "01-hr-hires-an-employee/hr/**"
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: "Dry run: show what would be sent and send nothing"
+        type: boolean
+        default: true
+
+permissions:
+  contents: write
+
+concurrency:
+  group: hr-feed
+  cancel-in-progress: false
+
+jobs:
+  send:
+    name: Send HR changes
+    if: ${{ !github.event.repository.is_template && github.event.before != '0000000000000000000000000000000000000000' }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - name: Read the HR file and send the changes
+        run: node .github/sim/hr-feed.mjs 01-hr-hires-an-employee ${{ (github.event_name == 'workflow_dispatch' && inputs.dry_run) && '--dry-run' || '' }}
+      - name: Cloud Sync (the next sync cycle) copies Active Directory to Entra
+        if: ${{ !(github.event_name == 'workflow_dispatch' && inputs.dry_run) }}
+        run: node .github/sim/cloud-sync.mjs 01-hr-hires-an-employee
+      - name: Save the result in the repository
+        run: node .github/sim/save.mjs "hr-feed" 01-hr-hires-an-employee/directory

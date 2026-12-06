@@ -1,0 +1,11 @@
+{
+  "displayName": "Ana Lima",
+  "userPrincipalName": "ana.lima@contosohealthlab.com",
+  "department": "Information Technology",
+  "jobTitle": "Cloud Eng",
+  "employeeId": "400105",
+  "employeeHireDate": "2026-12-01",
+  "accountEnabled": true,
+  "onPremisesSyncEnabled": true,
+  "source": "Windows Server AD"
+}

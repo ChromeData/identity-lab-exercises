@@ -1,0 +1,14 @@
+# HR record: Sofia Reyes
+# Each line is one box of the HR form. Type the answer after the colon.
+
+employeeId: 100488
+givenName: Sofia
+surname: Reyes
+
+# Employment
+startDate: 2026-10-19
+
+# Job
+department: Nursing
+jobTitle: Registered Nurse
+manager: Grace Mwangi

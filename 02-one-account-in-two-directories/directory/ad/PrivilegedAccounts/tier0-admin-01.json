@@ -1,0 +1,7 @@
+{
+  "displayName": "tier0-admin-01",
+  "samAccountName": "tier0-admin-01",
+  "userPrincipalName": "tier0-admin-01@corp.contosohealthlab.com",
+  "title": "Domain admin account. It must never leave Active Directory.",
+  "ou": "OU=PrivilegedAccounts,DC=corp,DC=contosohealthlab,DC=com"
+}

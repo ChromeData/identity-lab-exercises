@@ -1,0 +1,11 @@
+{
+  "displayName": "Sam Rivera",
+  "userPrincipalName": "sam.rivera@contosohealthlab.com",
+  "department": "Information Technology",
+  "jobTitle": "Cloud Engineer",
+  "employeeId": "400104",
+  "employeeHireDate": "2026-12-01",
+  "accountEnabled": true,
+  "onPremisesSyncEnabled": true,
+  "source": "Windows Server AD"
+}

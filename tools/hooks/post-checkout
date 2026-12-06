@@ -1,0 +1,3 @@
+#!/bin/sh
+# Tell Badge which branch you are on now. Never blocks git.
+node "$(git rev-parse --show-toplevel)/tools/monitor/report.mjs" git-checkout "$1" "$2" "$3" 2>/dev/null || true

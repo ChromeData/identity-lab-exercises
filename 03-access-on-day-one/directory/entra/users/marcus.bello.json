@@ -1,0 +1,11 @@
+{
+  "displayName": "Marcus Bello",
+  "userPrincipalName": "marcus.bello@contosohealthlab.com",
+  "department": "ICU",
+  "jobTitle": "Registered Nurse",
+  "employeeId": "100310",
+  "employeeHireDate": "2022-01-10",
+  "accountEnabled": true,
+  "onPremisesSyncEnabled": true,
+  "source": "Windows Server AD"
+}

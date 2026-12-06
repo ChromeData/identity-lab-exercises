@@ -1,0 +1,34 @@
+# The easy version of the lab's post-apply step (chapter 3): give each worker
+# the access package that the rules name for the job title. Look first
+# (dry-run), then do it (execute).
+name: auto-assign
+
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: "dry-run = show what would happen. execute = do it."
+        type: choice
+        options: [dry-run, execute]
+        default: dry-run
+
+permissions:
+  contents: write
+
+concurrency:
+  group: auto-assign
+  cancel-in-progress: false
+
+jobs:
+  assign:
+    name: Day-one access from the job title (${{ inputs.mode }})
+    if: ${{ !github.event.repository.is_template }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - name: Match each worker to a rule
+        run: node .github/sim/auto-assign.mjs 03-access-on-day-one ${{ inputs.mode }}
+      - name: Save the result in the repository
+        run: node .github/sim/save.mjs "auto-assign (${{ inputs.mode }})" 03-access-on-day-one/world 03-access-on-day-one/.runs

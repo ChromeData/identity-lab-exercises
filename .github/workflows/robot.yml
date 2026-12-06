@@ -1,0 +1,51 @@
+# Badge, the robot that runs the exercises. It wakes up on each event in the
+# repository, checks the current step and answers in the exercise issue.
+# The work is in .github/robot/robot.mjs.
+name: robot
+
+on:
+  push:
+  pull_request:
+    types: [opened, edited, reopened, synchronize, closed]
+  pull_request_review:
+    types: [submitted]
+  issue_comment:
+    types: [created]
+  repository_dispatch:
+  workflow_run:
+    workflows: [hr-feed, cloud-sync, terraform-plan, terraform-apply, auto-assign, provision-on-demand]
+    types: [requested, completed]
+  workflow_dispatch:
+    inputs:
+      chapter:
+        description: "Start this chapter from the beginning (0, 1, 2 or 3)"
+        required: true
+        default: "0"
+
+permissions:
+  contents: write       # the progress board in the README, and a chapter's reset
+  issues: write         # the exercise issue and its comments
+  pull-requests: write  # close an old practice pull request when a chapter starts again
+  actions: read         # read the runs of the practice pipelines
+  deployments: read
+
+# One robot at a time, so two events cannot post the same step twice.
+concurrency:
+  group: robot
+  cancel-in-progress: false
+
+jobs:
+  robot:
+    name: Badge checks your work
+    if: ${{ !github.event.repository.is_template }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.repository.default_branch }}
+          fetch-depth: 0
+      - name: Check the step
+        run: node .github/robot/robot.mjs
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}

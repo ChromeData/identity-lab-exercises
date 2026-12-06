@@ -1,0 +1,13 @@
+{
+  "displayName": "Dana Okafor",
+  "samAccountName": "dana.okafor",
+  "userPrincipalName": "dana.okafor@contosohealthlab.com",
+  "employeeId": "100492",
+  "department": "Nursing",
+  "title": "Registered Nurse",
+  "manager": "Grace Mwangi",
+  "employeeHireDate": "2026-10-19",
+  "ou": "OU=Disabled,DC=corp,DC=contosohealthlab,DC=com",
+  "createdBy": "hr-feed (HR inbound provisioning). No person made this account.",
+  "password": "No person typed one. First sign-in: a one-time pass from the help desk."
+}

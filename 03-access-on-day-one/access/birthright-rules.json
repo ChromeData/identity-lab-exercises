@@ -1,0 +1,20 @@
+{
+  "about": "Day-one access. The department and the job title from HR pick the access package. Nobody asks and nobody approves.",
+  "rules": [
+    {
+      "department": "Nursing",
+      "jobTitle": "Registered Nurse",
+      "package": "Nurse - Clinical Apps"
+    },
+    {
+      "department": "ICU",
+      "jobTitle": "Registered Nurse",
+      "package": "ICU - Critical Care Apps"
+    },
+    {
+      "department": "Information Technology",
+      "jobTitle": "Cloud Engineer",
+      "package": "IT - Cloud Engineering Apps"
+    }
+  ]
+}

@@ -1,0 +1,34 @@
+# The easy version of "Provision on demand" in Entra (chapter 3): send ONE
+# person to AWS now, and show the four stages: import, scope, match, action.
+name: provision-on-demand
+
+on:
+  workflow_dispatch:
+    inputs:
+      user:
+        description: "The person to send to AWS, for example sam.rivera"
+        required: true
+        default: sam.rivera
+
+permissions:
+  contents: write
+
+concurrency:
+  group: provision-on-demand
+  cancel-in-progress: false
+
+jobs:
+  provision:
+    name: Send one person to AWS
+    if: ${{ !github.event.repository.is_template }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - name: Import, scope, match, action
+        run: node .github/sim/scim.mjs 03-access-on-day-one "$PERSON"
+        env:
+          PERSON: ${{ inputs.user }}
+      - name: Save the result in the repository
+        run: node .github/sim/save.mjs "provision-on-demand" 03-access-on-day-one/world 03-access-on-day-one/.runs

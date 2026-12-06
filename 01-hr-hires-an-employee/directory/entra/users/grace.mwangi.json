@@ -1,0 +1,11 @@
+{
+  "displayName": "Grace Mwangi",
+  "userPrincipalName": "grace.mwangi@contosohealthlab.com",
+  "department": "Nursing",
+  "jobTitle": "Nurse Manager",
+  "employeeId": "200015",
+  "employeeHireDate": "2019-03-04",
+  "accountEnabled": true,
+  "onPremisesSyncEnabled": true,
+  "source": "Windows Server AD"
+}

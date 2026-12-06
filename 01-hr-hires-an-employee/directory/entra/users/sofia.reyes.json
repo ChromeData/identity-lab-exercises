@@ -1,0 +1,11 @@
+{
+  "displayName": "Sofia Reyes",
+  "userPrincipalName": "sofia.reyes@contosohealthlab.com",
+  "department": "Nursing",
+  "jobTitle": "Registered Nurse",
+  "employeeId": "100488",
+  "employeeHireDate": "2026-10-19",
+  "accountEnabled": true,
+  "onPremisesSyncEnabled": true,
+  "source": "Windows Server AD"
+}

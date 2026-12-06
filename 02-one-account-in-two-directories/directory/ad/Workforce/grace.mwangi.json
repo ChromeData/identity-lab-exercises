@@ -1,0 +1,13 @@
+{
+  "displayName": "Grace Mwangi",
+  "samAccountName": "grace.mwangi",
+  "userPrincipalName": "grace.mwangi@contosohealthlab.com",
+  "employeeId": "200015",
+  "department": "Nursing",
+  "title": "Nurse Manager",
+  "manager": "Helen Carter",
+  "employeeHireDate": "2019-03-04",
+  "ou": "OU=Workforce,DC=corp,DC=contosohealthlab,DC=com",
+  "createdBy": "hr-feed (HR inbound provisioning). No person made this account.",
+  "password": "No person typed one. First sign-in: a one-time pass from the help desk."
+}

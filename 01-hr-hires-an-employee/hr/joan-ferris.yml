@@ -1,0 +1,14 @@
+# HR record: Joan Ferris
+# Each line is one box of the HR form. Type the answer after the colon.
+
+employeeId: 400100
+givenName: Joan
+surname: Ferris
+
+# Employment
+startDate: 2017-05-08
+
+# Job
+department: Information Technology
+jobTitle: IT Director
+manager: Helen Carter

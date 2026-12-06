@@ -1,0 +1,13 @@
+{
+  "displayName": "Helen Carter",
+  "samAccountName": "helen.carter",
+  "userPrincipalName": "helen.carter@contosohealthlab.com",
+  "employeeId": "300001",
+  "department": "Administration",
+  "title": "Chief Nursing Officer",
+  "manager": "",
+  "employeeHireDate": "2016-02-01",
+  "ou": "OU=Workforce,DC=corp,DC=contosohealthlab,DC=com",
+  "createdBy": "hr-feed (HR inbound provisioning). No person made this account.",
+  "password": "No person typed one. First sign-in: a one-time pass from the help desk."
+}

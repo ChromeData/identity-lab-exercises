@@ -1,0 +1,14 @@
+# HR record: Grace Mwangi
+# Each line is one box of the HR form. Type the answer after the colon.
+
+employeeId: 200015
+givenName: Grace
+surname: Mwangi
+
+# Employment
+startDate: 2019-03-04
+
+# Job
+department: Nursing
+jobTitle: Nurse Manager
+manager: Helen Carter

@@ -1,0 +1,5 @@
+.terraform/
+tfplan
+*.tfstate.backup
+.terraform.tfstate.lock.info
+node_modules/

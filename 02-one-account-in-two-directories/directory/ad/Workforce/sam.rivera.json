@@ -1,0 +1,13 @@
+{
+  "displayName": "Sam Rivera",
+  "samAccountName": "sam.rivera",
+  "userPrincipalName": "sam.rivera@contosohealthlab.com",
+  "employeeId": "400104",
+  "department": "Information Technology",
+  "title": "Cloud Engineer",
+  "manager": "Joan Ferris",
+  "employeeHireDate": "2026-12-01",
+  "ou": "OU=Workforce,DC=corp,DC=contosohealthlab,DC=com",
+  "createdBy": "hr-feed (HR inbound provisioning). No person made this account.",
+  "password": "No person typed one. First sign-in: a one-time pass from the help desk."
+}

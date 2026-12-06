@@ -1,0 +1,14 @@
+# HR record: Ava Lin
+# Each line is one box of the HR form. Type the answer after the colon.
+
+employeeId: 400101
+givenName: Ava
+surname: Lin
+
+# Employment
+startDate: 2021-04-12
+
+# Job
+department: Information Technology
+jobTitle: IAM Engineer
+manager: Joan Ferris

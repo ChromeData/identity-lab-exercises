@@ -1,0 +1,64 @@
+# The easy version of the lab's terraform-apply pipeline. A merge to main that
+# changes Terraform starts it. The plan job shows what will change. The apply
+# job then WAITS for a person (environment "prod", Review deployments).
+# Reject = nothing changes. Approve = Terraform makes the change.
+name: terraform-apply
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "0*-*/infra/*.tf"
+      - "0*-*/infra/lab.tfvars"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: terraform-apply
+  cancel-in-progress: false
+
+jobs:
+  plan:
+    name: plan (what will change)
+    if: ${{ !github.event.repository.is_template && github.event.before != '0000000000000000000000000000000000000000' }}
+    runs-on: ubuntu-latest
+    outputs:
+      folders: ${{ steps.plan.outputs.folders }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: hashicorp/setup-terraform@v3
+        with:
+          terraform_version: "1.16.5"
+          terraform_wrapper: false
+      - name: Plan
+        id: plan
+        run: node .github/sim/tf.mjs plan-main
+        env:
+          BEFORE: ${{ github.event.before }}
+          AFTER: ${{ github.sha }}
+          CHECKPOINT_DISABLE: "1"
+
+  apply:
+    name: apply (waits for you)
+    needs: plan
+    if: ${{ needs.plan.outputs.folders != '' }}
+    runs-on: ubuntu-latest
+    environment: prod
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: hashicorp/setup-terraform@v3
+        with:
+          terraform_version: "1.16.5"
+          terraform_wrapper: false
+      - name: Apply
+        run: node .github/sim/tf.mjs apply
+        env:
+          FOLDERS: ${{ needs.plan.outputs.folders }}
+          CHECKPOINT_DISABLE: "1"
+      - name: Save the result in the repository
+        run: node .github/sim/save.mjs "terraform-apply" ${{ needs.plan.outputs.folders }}

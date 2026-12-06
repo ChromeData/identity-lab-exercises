@@ -1,0 +1,7 @@
+{
+  "displayName": "svc-backup",
+  "samAccountName": "svc-backup",
+  "userPrincipalName": "svc-backup@corp.contosohealthlab.com",
+  "title": "Service account: the backup job signs in with it",
+  "ou": "OU=ServiceAccounts,DC=corp,DC=contosohealthlab,DC=com"
+}

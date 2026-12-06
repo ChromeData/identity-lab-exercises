@@ -1,0 +1,14 @@
+# HR record: Helen Carter
+# Each line is one box of the HR form. Type the answer after the colon.
+
+employeeId: 300001
+givenName: Helen
+surname: Carter
+
+# Employment
+startDate: 2016-02-01
+
+# Job
+department: Administration
+jobTitle: Chief Nursing Officer
+manager: 

@@ -1,0 +1,11 @@
+{
+  "displayName": "Joan Ferris",
+  "userPrincipalName": "joan.ferris@contosohealthlab.com",
+  "department": "Information Technology",
+  "jobTitle": "IT Director",
+  "employeeId": "400100",
+  "employeeHireDate": "2017-05-08",
+  "accountEnabled": true,
+  "onPremisesSyncEnabled": true,
+  "source": "Windows Server AD"
+}

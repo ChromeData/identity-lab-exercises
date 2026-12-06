@@ -1,0 +1,27 @@
+# The easy version of Entra Cloud Sync (chapter 2). The real one runs by
+# itself about every 20 minutes. Here you start it with the Run workflow button.
+name: cloud-sync
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: cloud-sync
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    name: Copy Active Directory to Entra
+    if: ${{ !github.event.repository.is_template }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - name: Run one sync cycle
+        run: node .github/sim/cloud-sync.mjs 02-one-account-in-two-directories --need-dc
+      - name: Save the result in the repository
+        run: node .github/sim/save.mjs "cloud-sync" 02-one-account-in-two-directories/directory

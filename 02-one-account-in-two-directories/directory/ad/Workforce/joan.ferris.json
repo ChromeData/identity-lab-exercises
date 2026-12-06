@@ -1,0 +1,13 @@
+{
+  "displayName": "Joan Ferris",
+  "samAccountName": "joan.ferris",
+  "userPrincipalName": "joan.ferris@contosohealthlab.com",
+  "employeeId": "400100",
+  "department": "Information Technology",
+  "title": "IT Director",
+  "manager": "Helen Carter",
+  "employeeHireDate": "2017-05-08",
+  "ou": "OU=Workforce,DC=corp,DC=contosohealthlab,DC=com",
+  "createdBy": "hr-feed (HR inbound provisioning). No person made this account.",
+  "password": "No person typed one. First sign-in: a one-time pass from the help desk."
+}

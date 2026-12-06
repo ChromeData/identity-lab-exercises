@@ -1,0 +1,35 @@
+# The easy version of the lab's terraform-plan pipeline. It runs on each pull
+# request that changes Terraform. It changes nothing. It writes what WOULD
+# change as a comment on the pull request, in plain words on top.
+name: terraform-plan
+
+on:
+  pull_request:
+    paths:
+      - "0*-*/infra/**"
+
+permissions:
+  contents: read
+  pull-requests: write
+
+concurrency:
+  group: tf-plan-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  plan:
+    name: terraform plan (look, do not touch)
+    if: ${{ !github.event.repository.is_template }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: hashicorp/setup-terraform@v3
+        with:
+          terraform_version: "1.16.5"
+          terraform_wrapper: false
+      - name: Format check, validate, plan
+        run: node .github/sim/tf.mjs plan
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+          CHECKPOINT_DISABLE: "1"

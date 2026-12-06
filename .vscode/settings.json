@@ -1,0 +1,23 @@
+{
+  "terminal.integrated.env.windows": {
+    "PATH": "${workspaceFolder}\\tools\\bin;${env:PATH}",
+    "CHECKPOINT_DISABLE": "1"
+  },
+  "terminal.integrated.env.linux": {
+    "PATH": "${workspaceFolder}/tools/bin:${env:PATH}",
+    "CHECKPOINT_DISABLE": "1"
+  },
+  "terminal.integrated.env.osx": {
+    "PATH": "${workspaceFolder}/tools/bin:${env:PATH}",
+    "CHECKPOINT_DISABLE": "1"
+  },
+  "files.exclude": {
+    "**/.terraform": true,
+    "**/.terraform.lock.hcl": true,
+    "**/.terraform.tfstate.lock.info": true
+  },
+  "editor.minimap.enabled": false,
+  "explorer.compactFolders": false,
+  "workbench.startupEditor": "none",
+  "git.autofetch": false
+}

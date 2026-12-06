@@ -1,0 +1,11 @@
+{
+  "displayName": "Ava Lin",
+  "userPrincipalName": "ava.lin@contosohealthlab.com",
+  "department": "Information Technology",
+  "jobTitle": "IAM Engineer",
+  "employeeId": "400101",
+  "employeeHireDate": "2021-04-12",
+  "accountEnabled": true,
+  "onPremisesSyncEnabled": true,
+  "source": "Windows Server AD"
+}

@@ -1,0 +1,11 @@
+{
+  "displayName": "Helen Carter",
+  "userPrincipalName": "helen.carter@contosohealthlab.com",
+  "department": "Administration",
+  "jobTitle": "Chief Nursing Officer",
+  "employeeId": "300001",
+  "employeeHireDate": "2016-02-01",
+  "accountEnabled": true,
+  "onPremisesSyncEnabled": true,
+  "source": "Windows Server AD"
+}
