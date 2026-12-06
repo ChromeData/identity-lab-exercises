@@ -263,6 +263,7 @@ function postStep(issue, state, chapter) {
   comment(issue, stepText(chapter, step.file, varsFor(chapter, state, issue)));
   state.statusComment = comment(issue, WATCHING()).id;
   state.said = [];
+  state.stepAt = new Date().toISOString();
 }
 
 async function finishChapter(issue, state, chapter) {
@@ -353,7 +354,10 @@ async function evaluate(issue, state, chapter, keys, force) {
   for (let guard = 0; guard < 15; guard++) {
     const step = chapter.steps[state.step - 1];
     if (!step || state.done) return;
-    const relevant = force || (step.on || []).some((k) => keys.has(k));
+    // A pipeline run that started before this step was posted is not the
+    // learner's answer to this step: check in silence, post nothing.
+    const stale = EVENT === 'workflow_run' && state.stepAt && (payload.workflow_run?.run_started_at || payload.workflow_run?.created_at || '') < state.stepAt;
+    const relevant = force || (!stale && (step.on || []).some((k) => keys.has(k)));
     let rows;
     try {
       rows = await step.check(makeCtx(state, chapter, issue));
