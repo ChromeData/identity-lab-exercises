@@ -14,7 +14,7 @@ In this chapter you are the HR person. You do all of it in the browser, in the f
   real: {
     runbook: 'https://github.com/ChromeData/contoso-health-identity-lab/blob/main/demo/walkdown/01-hr-hires-an-employee.md',
     ask: 'the two words that the Entra provisioning log shows in Sam\'s row: the action and the status.',
-    example: 'Create, Success',
+    example: '<action>, <status>',
     match: /create.{0,20}success/i,
   },
   steps: [

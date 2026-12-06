@@ -281,7 +281,7 @@ async function finishChapter(issue, state, chapter) {
 
 - **Do it again.** One time is not enough. Comment \`/again\` and I set the chapter back to the start. Do it until you need no help.
 ${nextChapter ? `- **Next chapter.** Comment \`/next\` and I open chapter ${Number(next)}: ${nextChapter.title}.` : '- **That was the last chapter that is ready.** More chapters come later.'}
-${chapter.real ? `- **The real one.** When the lab is on, run the real chapter with [its runbook](${chapter.real.runbook}). Then come back here and comment \`/real ${chapter.real.example}\` with ${chapter.real.ask}` : ''}`;
+${chapter.real ? `- **The real one.** When the lab is on, run the real chapter with [its runbook](${chapter.real.runbook}). Then come back here and comment \`/real\` and ${chapter.real.ask} Like this: \`/real ${chapter.real.example}\`` : ''}`;
   comment(issue, `${stepText(chapter, 'x-review.md', vars)}\n\n${whatNext}`);
   api(`${R}/issues/${issue.number}`, { method: 'PATCH', body: { state: 'closed', state_reason: 'completed' } });
   state.done = true;
@@ -440,7 +440,7 @@ async function main() {
           commitAndPush(`Chapter ${Number(here.chapter)}: real lab done`);
           comment(target, `${img('grad', 110)}\n\n## The real one: done ✅\n\nThat is the proof I wanted. You ran chapter ${Number(here.chapter)} in the real lab. I marked it on your [progress board](https://github.com/${REPO}#your-progress).`);
         } else {
-          comment(target, `${img('oops', 90)}\n\nThat is not the proof I look for. I need ${chapter.real.ask}\n\nExample: \`/real ${chapter.real.example}\``);
+          comment(target, `${img('oops', 90)}\n\nThat is not the proof I look for. I need ${chapter.real.ask}\n\nLike this: \`/real ${chapter.real.example}\``);
         }
         return;
       }

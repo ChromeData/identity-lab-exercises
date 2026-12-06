@@ -18,7 +18,7 @@ In this chapter you turn that on with the same flow as chapter 2, this time with
   real: {
     runbook: 'https://github.com/ChromeData/contoso-health-identity-lab/blob/main/demo/walkdown/03-access-on-day-one.md',
     ask: 'the name of the access package that **My Access** shows as active for Sam.',
-    example: 'IT - Cloud Engineering Apps',
+    example: '<the name of the package>',
     match: /IT\s*-?\s*Cloud Engineering Apps/i,
   },
   steps: [

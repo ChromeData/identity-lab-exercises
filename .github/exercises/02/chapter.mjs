@@ -19,7 +19,7 @@ You work on your PC in VS Code, and in the browser.`,
   real: {
     runbook: 'https://github.com/ChromeData/contoso-health-identity-lab/blob/main/demo/walkdown/02-one-account-in-two-directories.md',
     ask: 'the value of **On-premises sync enabled** on Sam Rivera\'s user page in Entra.',
-    example: 'Yes',
+    example: '<the value>',
     match: /^\W*yes\b/i,
   },
   steps: [
