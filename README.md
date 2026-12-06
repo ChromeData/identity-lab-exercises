@@ -12,12 +12,12 @@ The real lab is big: Microsoft Entra, Active Directory, AWS, ServiceNow, Terrafo
 - **What you'll learn**: how one change travels from a file to the real thing: branch, commit, pull request, plan, approval, apply.
 - **What you'll build**: a small company that hires Sam Rivera, syncs Sam's account from Active Directory to Entra, and gives Sam access on day one.
 - **Prerequisites**: a GitHub account. For the chapters on your PC: VS Code, git, the GitHub CLI (`gh`), Node.js and Terraform.
-- **How long**: about 30 minutes for a chapter.
+- **How long**: 30 to 45 minutes for a chapter.
 
 | # | Chapter | You practise | Where |
 |---|---|---|---|
 | 0 | Warm-up: the list is the boss | `terraform plan`, say no, say yes, commit, push | Your PC |
-| 1 | HR hires an employee | Change an HR record, watch a pipeline run, read its log, read the pipeline's file in VS Code | Browser and your PC |
+| 1 | HR hires an employee | Change an HR record, watch a pipeline run, read its log. Then in VS Code: read the pipeline's file, write a pipeline, fix a red run | Browser and your PC |
 | 2 | One account in two directories | Branch, pull request, read the plan, approve the apply, run the sync | Your PC and browser |
 | 3 | Access on day one | The same flow alone, a dry run first, find out why a rule did not match | Your PC and browser |
 

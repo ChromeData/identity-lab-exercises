@@ -8,7 +8,9 @@ You hired Sam Rivera, and you never left the HR record.
 2. You gave Sam a **job and a manager**. The pipeline said **Hired** and made the account in Active Directory. The next sync copied it to Entra.
 3. You **read the log** of the run and found the `SEND` line.
 4. You opened **the pipeline's file** in VS Code, next to its run. You started a dry run by hand, and you found the `if:` line that made one step not run.
-5. You proved that **nobody typed a password**.
+5. You **wrote a pipeline** from an empty file: `hr-check`. It tests the HR records on each push and on each pull request.
+6. You made the check **red**, you read the `FAIL` line in the log, and you made it green again.
+7. You proved that **nobody typed a password**.
 
 ### The one idea to keep
 
@@ -20,6 +22,7 @@ You hired Sam Rivera, and you never left the HR record.
 |---|---|
 | The file `hr/sam-rivera.yml` | Sam's HR profile and Job in **ServiceNow HR** |
 | The pipeline `hr-feed` in this copy | The pipeline **hr-feed** in the lab repository. It sends the change to Microsoft Entra's inbound provisioning. |
+| Your pipeline `hr-check` | The lab's pipeline **lab-tests**, and the checks on each pull request (chapter 20) |
 | The word **Held** in the run | `HELD` in the connector log, until the job and the manager are saved |
 | `directory/ad/Workforce/sam.rivera.json` | Sam's account in **Active Directory** on the server DC01 |
 | `directory/entra/users/sam.rivera.json` | Sam in **Entra**, with source "Windows Server AD", after the next Cloud Sync cycle |

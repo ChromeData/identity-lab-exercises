@@ -29,6 +29,7 @@ Read the file from top to bottom. The lines with a `#` are notes for people.
 | `runs-on: ubuntu-latest` | The computer that does the work | |
 | Each `- name:` under `steps:` | One step | One line with a tick |
 | `uses:` | A step that is ready-made. A different team wrote it. | |
+| `with:` | A setting for a ready-made step | |
 | `run:` | A command, the same as you type in a terminal | |
 
 The run has some lines that are not in the file, such as **Set up job** and **Complete job**. GitHub adds those.

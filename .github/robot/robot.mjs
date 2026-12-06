@@ -31,16 +31,22 @@ const log = (...a) => console.log('[robot]', ...a);
 function sh(cmd, args, opts = {}) {
   return execFileSync(cmd, args, { encoding: 'utf8', stdio: ['pipe', 'pipe', 'pipe'], maxBuffer: 64 * 1024 * 1024, ...opts });
 }
-function api(pathname, { method = 'GET', body, quiet = false } = {}) {
+const wait = (ms) => Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, ms);
+function api(pathname, { method = 'GET', body, quiet = false, retry = true } = {}) {
   const args = ['api', '-X', method, pathname, '-H', 'X-GitHub-Api-Version: 2022-11-28'];
   let input;
   if (body !== undefined) { args.push('--input', '-'); input = JSON.stringify(body); }
-  try {
-    const out = sh('gh', args, { input });
-    return out.trim() ? JSON.parse(out) : null;
-  } catch (e) {
-    if (quiet) return null;
-    throw new Error(`${method} ${pathname}: ${(e.stderr || e.message || '').toString().trim().slice(0, 300)}`);
+  for (let attempt = 1; ; attempt++) {
+    try {
+      const out = sh('gh', args, { input });
+      return out.trim() ? JSON.parse(out) : null;
+    } catch (e) {
+      const text = (e.stderr || e.message || '').toString().trim();
+      // GitHub has a bad moment now and then (HTTP 500 to 504). Wait, then try again.
+      if (retry && attempt < 3 && /HTTP 50[0234]/.test(text)) { log(`${method} ${pathname}: ${text.slice(0, 80)}; try ${attempt + 1}`); wait(attempt * 3000); continue; }
+      if (quiet) return null;
+      throw new Error(`${method} ${pathname}: ${text.slice(0, 300)}`);
+    }
   }
 }
 const R = `repos/${REPO}`;
@@ -157,9 +163,11 @@ function showStatus(issue, state, body) {
 const WATCHING = () => `${img('watch', 90)}\n\nDo the step above. I watch in the background and I answer here when I see your work. 👀\n\n<sub>Nothing after a minute? Comment <code>/check</code> and I look again.</sub>`;
 
 function resultTable(state, step, rows, verdict) {
+  const open = rows.filter((r) => r.todo).length;
+  const done = rows.some((r) => r.ok === true);
   const head = {
     pass: `## Step ${state.step}: passed ✅\n\n${img('cheer', 110)}\n\nNice work. Here is what I checked:`,
-    todo: `## Step ${state.step}: keep going ⏳\n\n${img('check', 100)}\n\nGood so far. One part is left:`,
+    todo: `## Step ${state.step}: keep going ⏳\n\n${img('check', 100)}\n\n${done ? 'Good so far. ' : ''}${open > 1 ? `${open} parts are left:` : 'One part is left:'}`,
     fail: `## Step ${state.step}: not yet ❌\n\n${img('oops', 100)}\n\nNo problem. One thing is not right yet. Fix it and I check again.`,
   }[verdict];
   const mark = (r) => (r.todo ? '⬜' : r.ok ? (r.warn ? '⚠️' : '✅') : '❌');
@@ -264,7 +272,16 @@ ${chapter.intro}
 Good luck. Take your time.
 
 <sub>- Badge</sub>`;
-  const issue = api(`${R}/issues`, { method: 'POST', body: { title, body: welcome, labels: ['exercise'] } });
+  const make = (retry) => api(`${R}/issues`, { method: 'POST', body: { title, body: welcome, labels: ['exercise'] }, retry });
+  let issue;
+  try { issue = make(false); } catch (e) {
+    // GitHub can answer "error" and make the issue all the same. Look for it
+    // before a second try, so that there are not two issues.
+    log('issue:', e.message.slice(0, 120));
+    wait(4000);
+    issue = (api(`${R}/issues?state=open&labels=exercise&per_page=10`, { quiet: true }) || [])
+      .find((i) => i.title === title && !i.pull_request && !readState(i.body) && Date.now() - Date.parse(i.created_at) < 120000) || make(true);
+  }
   progress.started = true;
   fs.writeFileSync(PROGRESS, JSON.stringify(progress, null, 2) + '\n');
   writeReadme(progress, { chapter: id, step: 1, url: issue.html_url });
@@ -283,6 +300,7 @@ function postStep(issue, state, chapter) {
   comment(issue, stepText(chapter, step.file, varsFor(chapter, state, issue)));
   state.statusComment = comment(issue, WATCHING()).id;
   state.said = [];
+  state.seenGood = 0;
   state.stepAt = at;
 }
 
@@ -377,6 +395,8 @@ function makeCtx(state, chapter, issue) {
     }),
     branchExists: (b) => memo(`b:${b}`, () => !!api(`${R}/branches/${encodeURIComponent(b)}`, { quiet: true })),
     commits: (b) => memo(`c:${b}`, () => api(`${R}/commits?sha=${encodeURIComponent(b)}&per_page=10`, { quiet: true }) || []),
+    // the newest commits that changed one file on main
+    fileCommits: (p) => memo(`fc:${p}`, () => api(`${R}/commits?path=${encodeURIComponent(p)}&per_page=5`, { quiet: true }) || []),
     prs: (head) => memo(`p:${head}`, () => api(`${R}/pulls?state=all&head=${OWNER}:${head}&per_page=10`, { quiet: true }) || []),
     runs: (workflow) => memo(`r:${workflow}`, () => (api(`${R}/actions/workflows/${workflow}/runs?per_page=30`, { quiet: true }) || {}).workflow_runs || []),
     approvals: (runId) => memo(`a:${runId}`, () => api(`${R}/actions/runs/${runId}/approvals`, { quiet: true }) || []),
@@ -405,6 +425,7 @@ function makeCtx(state, chapter, issue) {
 }
 
 async function evaluate(issue, state, chapter, keys, force) {
+  let posted = false;
   for (let guard = 0; guard < 15; guard++) {
     const step = chapter.steps[state.step - 1];
     if (!step || state.done) return;
@@ -424,12 +445,19 @@ async function evaluate(issue, state, chapter, keys, force) {
     const todo = rows.some((r) => r.todo);
     log(`step ${state.step}: ${rows.map((r) => (r.todo ? '?' : r.ok ? 'Y' : 'N')).join('')} relevant=${relevant}`);
     if (failed || todo) {
-      if (relevant) {
+      // New good work shows on any event. GitHub can drop the run of the one
+      // event that was the answer, and then a later event must show it.
+      const good = rows.filter((r) => r.ok === true && !r.warn).length;
+      const nudge = !relevant && step.nudge ? step.nudge(keys, makeCtx(state, chapter, issue), payload) : null;
+      if (posted) state.seenGood = good;
+      else if (relevant) {
         if (failed) state.attempts[state.step] = (state.attempts[state.step] || 0) + 1;
         showStatus(issue, state, resultTable(state, step, rows, failed ? 'fail' : 'todo'));
-      } else if (step.nudge) {
-        const text = step.nudge(keys, makeCtx(state, chapter, issue), payload);
-        if (text) showStatus(issue, state, `${img('watch', 90)}\n\n${text}`);
+        state.seenGood = good;
+      } else if (nudge) showStatus(issue, state, `${img('watch', 90)}\n\n${nudge}`);
+      else if (!failed && good > (state.seenGood || 0)) {
+        showStatus(issue, state, resultTable(state, step, rows, 'todo'));
+        state.seenGood = good;
       }
       return;
     }
@@ -439,6 +467,7 @@ async function evaluate(issue, state, chapter, keys, force) {
     postStep(issue, state, chapter);
     force = false;
     keys = new Set();
+    posted = true; // the next look at the new step only counts what is there
   }
 }
 

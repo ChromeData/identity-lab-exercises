@@ -1,6 +1,7 @@
 import { row, todo, form, runsSince, link } from '../../robot/checks.mjs';
 
 const F = '01-hr-hires-an-employee';
+const CHECK = '.github/workflows/hr-check.yml'; // the pipeline that the learner writes
 const sam = (ctx) => form(ctx.file(`${F}/hr/sam-rivera.yml`));
 const feedRun = (ctx) => runsSince(ctx, 'hr-feed.yml').find((r) => r.status === 'completed');
 
@@ -10,7 +11,7 @@ export default {
   title: 'HR hires an employee',
   intro: `Sam Rivera starts work today as a cloud engineer. In a company that does this well, nobody in IT makes Sam's account by hand and nobody types a password. **HR fills in a record, and a pipeline makes the account.**
 
-In this chapter you are the HR person. You do most of it in the browser, in the folder \`${F}\`. You will watch a GitHub Actions pipeline run and you will read its log. Then you open the pipeline's file in VS Code and see which line does what. That is the skill of this chapter.`,
+In this chapter you are the HR person. You do most of it in the browser, in the folder \`${F}\`. You will watch a GitHub Actions pipeline run and you will read its log. Then you go to VS Code: you read the pipeline's file, you write a pipeline of your own, and you fix a run that is red. That is the skill of this chapter.`,
   real: {
     runbook: 'https://github.com/ChromeData/contoso-health-identity-lab/blob/main/demo/walkdown/01-hr-hires-an-employee.md',
     ask: 'the two words that the Entra provisioning log shows in Sam\'s row: the action and the status.',
@@ -100,7 +101,59 @@ In this chapter you are the HR person. You do most of it in the browser, in the 
       },
     },
     {
-      file: '5-who-typed-the-password.md',
+      file: '5-write-your-own-pipeline.md',
+      on: ['push', 'run:hr-check'],
+      hint: 'The file is `.github/workflows/hr-check.yml`. It has four parts: `name:`, `on:`, `jobs:` and, in the job, `steps:`. Compare your file with the four parts in the step, line by line, and count the spaces at the start of each line. Then save, and in the terminal: `git add .github/workflows/hr-check.yml`, `git commit -m "Add the hr-check pipeline"`, `git push`.',
+      check(ctx) {
+        const text = ctx.file(CHECK);
+        if (text === null) return [todo('Your file `.github/workflows/hr-check.yml` is on GitHub', 'Make the file in the folder `.github/workflows`, then commit and push.')];
+        const since = ctx.state.stepAt || ctx.state.startedAt;
+        const last = ctx.fileCommits(CHECK)[0];
+        const fresh = !!last && last.commit.committer.date >= since;
+        const parts = [
+          [/^name:\s*hr-check\s*$/m, 'the first line `name: hr-check`'],
+          [/^on:\s*$/m, 'the line `on:` with no space in front of it'],
+          [/^ +push:\s*$/m, '`push:` under `on:`'],
+          [/^ +pull_request:\s*$/m, '`pull_request:` under `on:`'],
+          [/^jobs:\s*$/m, 'the line `jobs:` with no space in front of it'],
+          [/^ +runs-on:\s*ubuntu-latest\s*$/m, '`runs-on: ubuntu-latest`'],
+          [/^ +steps:\s*$/m, '`steps:`'],
+          [/uses:\s*actions\/checkout@v\d+/, 'the step with `uses: actions/checkout@v4`'],
+          [/uses:\s*actions\/setup-node@v\d+/, 'the step with `uses: actions/setup-node@v4`'],
+          [/node-version:\s*['"]?22/, '`node-version: 22` under `with:`'],
+          [/run:\s*node\s+\.github\/sim\/hr-check\.mjs\s+\S+\/hr\b/, `the step with \`run: node .github/sim/hr-check.mjs ${F}/hr\``],
+        ];
+        const missing = parts.filter(([re]) => !re.test(text)).map(([, words]) => words);
+        const rows = [
+          row(fresh, fresh ? 'Your file `.github/workflows/hr-check.yml` is on GitHub' : 'The file `hr-check.yml` on GitHub is from an earlier run of this chapter', 'Remove it first: delete the file in VS Code, then `git add .github/workflows`, `git commit -m "Remove the old hr-check"`, `git push`. Then make the file again, from part A.'),
+          row(!missing.length, missing.length ? `Your pipeline does not have all its parts yet (${missing.length} missing)` : 'Your pipeline has its four parts: the name, when it runs, the job, the steps', `I do not see: ${missing.slice(0, 3).join('; ')}. Fix the file, save, commit and push.`),
+        ];
+        if (!fresh || missing.length) return rows;
+        const mine = ctx.runs('hr-check.yml').filter((r) => r.created_at >= since);
+        const done = mine.find((r) => r.status === 'completed');
+        if (!done) rows.push(todo(mine.length ? 'The first run of your pipeline is in work' : 'Your push started the first run of your pipeline', mine.length ? 'Watch it in VS Code: GitHub Actions icon > Refresh.' : 'It starts some seconds after `git push`.'));
+        else rows.push(row(done.conclusion === 'success', done.conclusion === 'success' ? `${link(done, 'The run')} is green: a machine checked all the HR records, and no person started it` : 'The run of your pipeline is red', `${link(done, 'Open the run')} and read the red line. If it says "Invalid workflow file", count the spaces at the start of the line that it names.`));
+        return rows;
+      },
+    },
+    {
+      file: '6-make-it-red-then-fix-it.md',
+      on: ['push', 'run:hr-check', 'comment'],
+      hint: 'Three things, in order. 1: a bad date in `{{folder}}/hr/sofia-reyes.yml` (`startDate: 19 October`), then `git add`, `git commit`, `git push`. 2: open the red run of hr-check, find the line that starts with `FAIL`, paste it here. 3: put the date back (`startDate: 2026-10-19`), then add, commit and push again.',
+      check(ctx) {
+        const since = ctx.state.stepAt || ctx.state.startedAt;
+        const done = ctx.runs('hr-check.yml').filter((r) => r.created_at >= since && r.status === 'completed'); // newest first
+        const red = [...done].reverse().find((r) => r.conclusion === 'failure');
+        const rows = [red ? row(true, `You pushed a bad record, and ${link(red, 'the check went red')}`) : todo('You pushed a bad record, and the check went red', 'Part A of the step. The run needs about 20 seconds.')];
+        if (!ctx.said().length) rows.push(todo('You pasted the line that starts with `FAIL` from the log'));
+        else rows.push(row(ctx.saidMatch(/FAIL\s+\S+\.yml\s*:/i), 'You read the log and found the reason: the `FAIL` line', 'That is not the line. It starts with `FAIL` and it has the name of the file in it. Copy the whole line.'));
+        const green = red && done[0].conclusion === 'success' && done[0].created_at > red.created_at;
+        rows.push(green ? row(true, `You fixed the record, and ${link(done[0], 'the check is green again')}`) : todo('You fixed the record, and the check is green again', red ? 'Part C of the step: put the date back, then add, commit and push.' : undefined));
+        return rows;
+      },
+    },
+    {
+      file: '7-who-typed-the-password.md',
       on: ['comment'],
       hint: 'Open `{{folder}}/directory/ad/Workforce/sam.rivera.json` and read the lines `createdBy` and `password`. Then click **History** (top right of the file) and look at who made the commit.',
       check(ctx) {

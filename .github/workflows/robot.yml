@@ -13,7 +13,8 @@ on:
     types: [created]
   repository_dispatch:
   workflow_run:
-    workflows: [hr-feed, cloud-sync, terraform-plan, terraform-apply, auto-assign, provision-on-demand]
+    # hr-check is the pipeline that the learner writes in chapter 1.
+    workflows: [hr-feed, hr-check, cloud-sync, terraform-plan, terraform-apply, auto-assign, provision-on-demand]
     types: [requested, completed]
   workflow_dispatch:
     inputs:

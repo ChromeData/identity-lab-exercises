@@ -1,4 +1,4 @@
-## Step 5: Who typed Sam's password?
+## Step 7: Who typed Sam's password?
 
 This is the question that an auditor asks, and the reason this chapter exists.
 
