@@ -31,7 +31,7 @@ jobs:
       - uses: actions/checkout@v4
         with:
           ref: main
-      - name: Read the HR file and send the changes
+      - name: Read the HR records and send the changes
         run: node .github/sim/hr-feed.mjs 01-hr-hires-an-employee ${{ (github.event_name == 'workflow_dispatch' && inputs.dry_run) && '--dry-run' || '' }}
       - name: Cloud Sync (the next sync cycle) copies Active Directory to Entra
         if: ${{ !(github.event_name == 'workflow_dispatch' && inputs.dry_run) }}
